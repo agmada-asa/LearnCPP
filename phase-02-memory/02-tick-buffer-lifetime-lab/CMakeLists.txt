@@ -1,0 +1,1 @@
+add_learncpp_project(p02_tick_buffer)

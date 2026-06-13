@@ -1,0 +1,1 @@
+add_learncpp_project(p01_price_series)

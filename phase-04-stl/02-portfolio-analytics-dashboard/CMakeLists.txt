@@ -1,0 +1,1 @@
+add_learncpp_project(p04_analytics)

@@ -1,0 +1,1 @@
+add_learncpp_project(p03_rule_of_five)

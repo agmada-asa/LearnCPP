@@ -1,0 +1,1 @@
+add_learncpp_project(p05_constexpr_math)
