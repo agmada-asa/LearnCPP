@@ -49,7 +49,7 @@ const bool valid_order = valid_price && valid_quantity;
 | Operator | Meaning |
 | --- | --- |
 | `&&` | and: both sides must be true |
-| `||` | or: at least one side must be true |
+| `\|\|` | or: at least one side must be true |
 | `!` | not: reverse true and false |
 
 `&&` and `||` short-circuit. If the left side determines the result, the right
