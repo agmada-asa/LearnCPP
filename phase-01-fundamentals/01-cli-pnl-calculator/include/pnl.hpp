@@ -2,27 +2,72 @@
 
 #include <stdexcept>
 
-namespace learncpp::pnl {
+namespace learncpp::pnl
+{
 
-enum class Side { buy, sell };
+    enum class Side
+    {
+        buy,
+        sell
+    };
 
-struct Report {
-    double notional;
-    double unrealized_pnl;
-    double return_percent;
-    double break_even_price;
-};
+    struct Report
+    {
+        double notional;
+        double unrealized_pnl;
+        double return_percent;
+        double break_even_price;
+    };
 
-inline Report calculate(double trade_price, double market_price, int quantity,
-                        Side side, double fees = 0.0) {
-    if (trade_price <= 0.0 || market_price < 0.0 || quantity <= 0 || fees < 0.0) {
-        throw std::invalid_argument("prices, quantity, and fees must be valid");
+    double calculateNotional(double trade_price, int quantity)
+    {
+        return trade_price * quantity;
     }
-    const double direction = side == Side::buy ? 1.0 : -1.0;
-    const double notional = trade_price * static_cast<double>(quantity);
-    const double pnl = direction * (market_price - trade_price) * quantity - fees;
-    return {notional, pnl, pnl / notional * 100.0,
-            trade_price + direction * fees / quantity};
-}
 
-}  // namespace learncpp::pnl
+    double calculateLongPnL(double trade_price, double market_price, int quantity, double fees)
+    {
+        return (market_price - trade_price) * quantity - fees;
+    }
+
+    double calculateShortPnL(double trade_price, double market_price, int quantity, double fees)
+    {
+        return (trade_price - market_price) * quantity - fees;
+    }
+
+    double calculateReturnPercent(double pnl, double notional)
+    {
+        return pnl / notional * 100;
+    }
+
+    inline Report calculate(double trade_price, double market_price, int quantity, Side side, double fees = 0.0)
+    {
+        if (market_price < 0 || trade_price < 0 || quantity <= 0 || fees < 0)
+        {
+            throw std::invalid_argument("Prices, quantity and fees must be valid");
+        }
+
+        double notional = calculateNotional(trade_price, quantity);
+        double unrealized_pnl;
+        double direction; // we need this for the break even math
+
+        // Buy = Long, Sell = Short
+        if (side == Side::buy)
+        {
+            unrealized_pnl = calculateLongPnL(trade_price, market_price, quantity, fees);
+            direction = 1.0;
+        }
+        else
+        {
+            unrealized_pnl = calculateShortPnL(trade_price, market_price, quantity, fees);
+            direction = -1.0;
+        }
+
+        double return_percent = calculateReturnPercent(unrealized_pnl, notional);
+
+        // calculate break even price based on direction
+        double break_even_price = trade_price + (direction * fees / quantity);
+
+        return {notional, unrealized_pnl, return_percent, break_even_price};
+    }
+
+} // namespace learncpp::pnl
